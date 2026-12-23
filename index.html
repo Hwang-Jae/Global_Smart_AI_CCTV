@@ -745,24 +745,31 @@
           <div class="site-preview-thumb">${p.region.toUpperCase()} MAP PREVIEW</div>
         </article>`).join("");
 
-      new Chart(document.getElementById("trendChart"), {
-        type: "line",
-        data: {
-          labels: ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00"],
-          datasets: [
-            { label: "1차 OpenCV 움직임 포착", data: [12, 34, 48, 29, 52, 41, 19], borderColor: "#36bffa", backgroundColor: "rgba(54,191,250,0.12)", tension: 0.35, fill: true },
-            { label: "2차 Gemini VLM 판독 호출", data: [2, 6, 8, 4, 9, 7, 3], borderColor: "#30d59a", backgroundColor: "rgba(48,213,154,0.15)", tension: 0.35, fill: true }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#8fa2bf", font: { size: 10 } } } },
-          scales: {
-            x: { ticks: { color: "#8fa2bf", font: { size: 10 } }, grid: { color: "rgba(38,53,82,0.4)" } },
-            y: { ticks: { color: "#8fa2bf", font: { size: 10 } }, grid: { color: "rgba(38,53,82,0.4)" } }
-          }
+      try {
+  if (typeof Chart !== "undefined") {
+    new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: {
+        labels: ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00"],
+        datasets: [
+          { label: "1차 OpenCV 움직임 포착", data: [12, 34, 48, 29, 52, 41, 19], borderColor: "#36bffa", backgroundColor: "rgba(54,191,250,0.12)", tension: 0.35, fill: true },
+          { label: "2차 Gemini VLM 판독 호출", data: [2, 6, 8, 4, 9, 7, 3], borderColor: "#30d59a", backgroundColor: "rgba(48,213,154,0.15)", tension: 0.35, fill: true }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: "#8fa2bf", font: { size: 10 } } } },
+        scales: {
+          x: { ticks: { color: "#8fa2bf", font: { size: 10 } }, grid: { color: "rgba(38,53,82,0.4)" } },
+          y: { ticks: { color: "#8fa2bf", font: { size: 10 } }, grid: { color: "rgba(38,53,82,0.4)" } }
         }
-      });
+      }
+    });
+  }
+} catch (e) {
+  console.warn("Chart.js 로드 생략:", e);
+}
 
       setInterval(() => { document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 8); }, 1000);
       renderMarkers();
