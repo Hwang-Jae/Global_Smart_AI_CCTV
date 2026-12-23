@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Global Smart AI CCTV Control Tower | Demo Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #070b14;
+        --panel: #101a2c;
+        --line: #263552;
+        --text: #eff6ff;
+        --muted: #8fa2bf;
+        --blue: #36bffa;
+        --indigo: #7782ff;
+        --green: #30d59a;
+        --yellow: #ffc34d;
+        --red: #ff5c70;
+        --violet: #b495ff;
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse 900px 600px at 76% -15%, #172b5b 0%, transparent 58%),
+          var(--bg);
+        color: var(--text);
+        font: 14px/1.45 Inter, "Noto Sans KR", sans-serif;
+      }
+      .app {
+        max-width: 1840px;
+        margin: auto;
+        padding: 12px 18px 32px;
+      }
+      .topbar, .panel, .kpi, .ticker {
+        border: 1px solid var(--line);
+        background: linear-gradient(130deg, rgba(19, 30, 50, 0.98), rgba(11, 18, 32, 0.98));
+        box-shadow: var(--shadow);
+      }
+      .topbar {
+        min-height: 68px;
+        border-radius: 14px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        position: sticky;
+        top: 8px;
+        z-index: 30;
+        backdrop-filter: blur(14px);
+      }
+      .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+      .brandmark {
+        width: 37px; height: 37px; border-radius: 10px;
+        display: grid; place-items: center;
+        background: linear-gradient(135deg, var(--blue), var(--indigo));
+        font-size: 18px; color: #06111f;
+      }
+      .brand h1 { font-size: 15px; margin: 0; }
+      .brand small { color: var(--muted); font-size: 10px; display: block; letter-spacing: 1.45px; }
+
+      .main-mode-tabs {
+        display: flex; background: #080e1a; border: 1px solid var(--line);
+        border-radius: 10px; padding: 3px; gap: 4px;
+      }
+      .mode-tab-btn {
+        border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+        padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; gap: 6px; transition: 0.18s;
+      }
+      .mode-tab-btn.active {
+        background: linear-gradient(135deg, #0284c7, #2563eb);
+        color: #fff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+      }
+      .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .live { color: var(--green); font-size: 12px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+      .pulse {
+        width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+        animation: pulse 1.8s infinite;
+      }
+      @keyframes pulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+      .clock { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+      .btn, .select {
+        border: 1px solid var(--line); border-radius: 8px; background: #17233a; color: var(--text);
+        height: 33px; padding: 0 10px; font: inherit; font-size: 12px; font-weight: 600;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      }
+      .btn:hover, .btn.active { border-color: var(--blue); background: #1d3555; }
+
+      .ticker {
+        display: flex; align-items: center; gap: 12px; margin: 10px 0;
+        border-radius: 10px; min-height: 38px; padding: 7px 12px;
+      }
+      .ticker strong { color: var(--red); font-size: 11px; white-space: nowrap; }
+      .ticker-track { color: #c4d3e8; flex: 1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ticker-track span { color: var(--yellow); margin-right: 10px; font-weight: 700; }
+
+      .control-row { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 10px; }
+      .section-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+      .section-title i { color: var(--blue); }
+      .filter-set { display: flex; gap: 6px; }
+      .filter { font-size: 11px; height: 27px; padding: 0 9px; border-radius: 6px; }
+
+      .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+      .kpi { border-radius: 11px; padding: 13px; cursor: pointer; min-height: 106px; position: relative; overflow: hidden; }
+      .kpi:after {
+        content: ""; position: absolute; width: 88px; height: 88px; border-radius: 50%;
+        right: -30px; bottom: -38px; background: var(--accent); opacity: 0.13;
+      }
+      .kpi-label { color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; }
+      .kpi-label i { color: var(--accent); }
+      .kpi-value { font-size: 26px; font-weight: 700; margin: 8px 0 3px; font-variant-numeric: tabular-nums; }
+      .delta { font-size: 10px; color: var(--muted); }
+      .delta.good { color: var(--green); }
+      .delta.bad { color: var(--red); }
+
+      .dashboard-grid { display: grid; grid-template-columns: 1.45fr 0.9fr 0.9fr; gap: 12px; margin-top: 12px; }
+      .panel { border-radius: 12px; padding: 14px; min-width: 0; }
+      .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+      .panel-title { font-size: 13px; font-weight: 700; margin: 0; }
+      .panel-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+      .panel-action { font-size: 11px; color: var(--blue); background: none; border: 0; cursor: pointer; font-weight: 600; }
+      .map-panel { grid-row: span 2; display: flex; flex-direction: column; }
+      .map-nav { display: flex; gap: 5px; margin: -2px 0 10px; }
+      .map-tab { font-size: 11px; height: 27px; padding: 0 9px; border-radius: 6px; }
+      .map-tab.active { background: #1b456c; border-color: var(--blue); color: #fff; }
+      .map-wrap {
+        position: relative; width: 100%; aspect-ratio: 1.83; border-radius: 9px;
+        overflow: hidden; background: #f8fafc; border: 1px solid #20304c;
+      }
+      .map-svg { width: 100%; height: 100%; display: block; background: #eef3f8; }
+      .facility-marker {
+        position: absolute; z-index: 2; transform: translate(-50%, -50%);
+        width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%;
+        background: var(--marker); box-shadow: 0 0 0 4px color-mix(in srgb, var(--marker) 28%, transparent);
+        cursor: pointer; transition: 0.18s;
+      }
+      .facility-marker:hover, .facility-marker.selected { transform: translate(-50%, -50%) scale(1.3); }
+      .map-tooltip {
+        position: absolute; left: 16px; top: -10px; min-width: max-content;
+        padding: 6px 9px; border-radius: 6px; background: rgba(8, 14, 25, 0.94);
+        color: #fff; font-size: 10px; line-height: 1.35; opacity: 0; pointer-events: none; transition: 0.16s;
+      }
+      .facility-marker:hover .map-tooltip, .facility-marker.selected .map-tooltip { opacity: 1; }
+      .map-legend {
+        position: absolute; bottom: 10px; left: 10px; display: flex; gap: 10px;
+        border-radius: 6px; background: rgba(7, 11, 20, 0.85); padding: 6px 10px; font-size: 10px; color: #d7e2f1;
+      }
+      .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+      .plant-brief {
+        margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px;
+        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      .health-tag, .severity {
+        font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 5px;
+        background: color-mix(in srgb, var(--tag) 16%, transparent); color: var(--tag); white-space: nowrap;
+      }
+      .chart-box { position: relative; height: 175px; }
+      .forecast-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+      .micro { background: #0c1424; border: 1px solid #20304a; border-radius: 7px; padding: 8px; }
+      .micro span { font-size: 10px; color: var(--muted); display: block; }
+      .micro strong { font-size: 14px; }
+      .risk-text { font-size: 11px; margin-top: 9px; color: var(--yellow); }
+
+      .alarm-list { display: flex; flex-direction: column; gap: 7px; }
+      .alarm {
+        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
+        background: #0d1627; border-left: 3px solid var(--tag); padding: 8px 9px; border-radius: 0 7px 7px 0;
+      }
+      .alarm button {
+        font-size: 10px; border: 1px solid #2b3f63; border-radius: 5px;
+        background: #152238; color: var(--blue); cursor: pointer; padding: 3px 7px;
+      }
+      .interface-row {
+        display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center;
+        padding: 9px 0; border-bottom: 1px solid rgba(38, 53, 82, 0.7); font-size: 11px;
+      }
+      .interface-row:last-child { border-bottom: 0; }
+      .flow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      .node { font-size: 9px; color: var(--muted); }
+      .node.ok i { color: var(--green); margin-right: 2px; }
+      .node.warn i { color: var(--yellow); margin-right: 2px; }
+
+      .ranking-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      .ranking-table td, .ranking-table th { padding: 8px 5px; border-bottom: 1px solid rgba(38, 53, 82, 0.65); text-align: left; }
+      .ranking-table td:nth-child(n+3), .ranking-table th:nth-child(n+3) { text-align: right; }
+      .bar { height: 5px; width: 55px; background: #263652; border-radius: 8px; overflow: hidden; display: inline-block; vertical-align: middle; }
+      .bar span { height: 100%; display: block; background: var(--green); }
+
+      .site-preview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+      .site-preview-card {
+        border: 1px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer;
+        background: linear-gradient(130deg, rgba(19, 30, 50, 0.96), rgba(11, 18, 32, 0.96));
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .site-preview-card:hover { border-color: var(--blue); }
+      .site-preview-thumb {
+        width: 100%; aspect-ratio: 16/9; border-radius: 7px; background: #e8eef5;
+        display: flex; align-items: center; justify-content: center; color: #334155; font-size: 12px; font-weight: 700; position: relative;
+      }
+
+      /* VIEW 2: CCTV Wall */
+      .cctv-toolbar-bar {
+        border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-top: 10px;
+        background: linear-gradient(130deg, rgba(19, 30, 50, 0.98), rgba(11, 18, 32, 0.98));
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      }
+      .seg-group { display: flex; background: #070b14; border-radius: 7px; padding: 2px; border: 1px solid var(--line); }
+      .seg-group button {
+        background: transparent; color: var(--muted); border: none; padding: 5px 9px;
+        font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer;
+      }
+      .seg-group button.active { background: #0284c7; color: #fff; }
+      .cctv-input {
+        background: #070b14; border: 1px solid var(--line); color: var(--text);
+        padding: 5px 10px; border-radius: 7px; font-size: 12px; width: 170px;
+      }
+      .nvr-tab-bar {
+        margin-top: 10px; border-bottom: 1px solid var(--line); padding: 0 6px;
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      }
+      .nvr-tabs-left { display: flex; gap: 5px; flex-wrap: wrap; }
+      .nvr-tab {
+        display: flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+        color: var(--muted); background: #101a2c; border: 1px solid var(--line); border-bottom: none;
+        border-radius: 8px 8px 0 0; cursor: pointer;
+      }
+      .nvr-tab.active { background: #0284c7; border-color: var(--blue); color: #fff; }
+      .tab-count-badge { font-family: Consolas, monospace; font-size: 10px; padding: 1px 6px; border-radius: 10px; background: rgba(0,0,0,0.35); color: #e2e8f0; }
+
+      .cctv-workspace { display: flex; gap: 10px; margin-top: 8px; min-height: 68vh; }
+      .video-grid { flex: 1; display: grid; gap: 5px; align-content: start; }
+      .grid-36 { grid-template-columns: repeat(6, 1fr); }
+      .grid-16 { grid-template-columns: repeat(4, 1fr); }
+      .grid-9 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+      .cam-tile {
+        display: flex; flex-direction: column; background: #000; border: 1px solid var(--line);
+        border-radius: 6px; overflow: hidden; cursor: pointer;
+      }
+      .cam-tile:hover { border-color: var(--blue); }
+      .tile-header {
+        background: #131c2e; padding: 3px 6px; display: flex; justify-content: space-between;
+        align-items: center; gap: 4px; font-size: 10px;
+      }
+      .status-led { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+      .cam-tile.is-offline .status-led { background: var(--red); box-shadow: none; }
+      .nvr-site-tag { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; background: rgba(54,191,250,0.2); color: #7dd3fc; }
+      .tile-viewport {
+        position: relative; width: 100%; aspect-ratio: 16/9; background: #0b1220;
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+      }
+      .tile-viewport canvas { width: 100%; height: 100%; display: block; }
+      .no-signal {
+        position: absolute; inset: 0; background: rgba(7, 11, 20, 0.92);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        color: var(--red); font-family: Consolas, monospace; font-size: 10px; gap: 3px;
+      }
+
+      .alert-sidebar {
+        width: 320px; border: 1px solid var(--line); border-radius: 10px; background: #0f172a;
+        display: flex; flex-direction: column; overflow: hidden;
+      }
+      .alert-sidebar-header {
+        padding: 10px 12px; background: #131c2e; border-bottom: 1px solid var(--line);
+        display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;
+      }
+      .vec-search-box { padding: 8px; background: #0b1120; border-bottom: 1px solid var(--line); display: flex; gap: 5px; }
+      .vec-search-box input { flex: 1; background: #070b14; border: 1px solid var(--line); color: #fff; padding: 4px 8px; border-radius: 5px; font-size: 11px; }
+
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(2, 6, 15, 0.88);
+        display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+      }
+      .modal-box {
+        width: 90vw; max-width: 1100px; background: #101a2c; border: 1px solid #395179;
+        border-radius: 12px; overflow: hidden;
+      }
+      .modal-top {
+        padding: 10px 16px; background: #131c2e; border-bottom: 1px solid var(--line);
+        display: flex; justify-content: space-between; align-items: center;
+      }
+      .hide { display: none !important; }
+      @media (max-width: 1200px) {
+        .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .site-preview-grid { grid-template-columns: repeat(2, 1fr); }
+        .grid-36 { grid-template-columns: repeat(4, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brandmark"><i class="fa-solid fa-tower-broadcast"></i></div>
+          <div>
+            <small>SMART AI MONITORING SYSTEM • PUBLIC DEMO</small>
+            <h1>Global Smart AI CCTV Control Tower</h1>
+          </div>
+        </div>
+
+        <div class="main-mode-tabs">
+          <button type="button" class="mode-tab-btn active" id="tab-btn-tower" onclick="switchMode('tower')">
+            <i class="fa-solid fa-earth-asia"></i> AI 선별 관제탑 (Map)
+          </button>
+          <button type="button" class="mode-tab-btn" id="tab-btn-wall" onclick="switchMode('wall')">
+            <i class="fa-solid fa-video"></i> 전체 CCTV 월 (174 CH)
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <span class="live"><i class="pulse"></i> AI SURVEILLANCE</span>
+          <span class="clock" id="clock">16:55:14</span>
+          <select class="select" id="regionSelect" onchange="switchMapTab(this.value)">
+            <option value="global">Global · 전 사업장</option>
+            <option value="korea">Korea</option>
+            <option value="china">China</option>
+            <option value="india">India</option>
+            <option value="europe">Europe</option>
+            <option value="america">America</option>
+          </select>
+          <button class="btn"><i class="fa-solid fa-sliders"></i> AI 주기 (0 회)</button>
+          <button class="btn" onclick="switchMode('wall')"><i class="fa-solid fa-bell"></i> AI 경보 (0)</button>
+        </div>
+      </header>
+
+      <section class="ticker">
+        <strong><i class="fa-solid fa-triangle-exclamation"></i> AI PRIORITY FEED</strong>
+        <div class="ticker-track">
+          <span>AI MONITORING ACTIVE</span> 전 사업장 NVR 스트림 연결 및 OpenCV + YOLO + Gemini VLM 이상 징후 선별 감시 데모 모드...
+        </div>
+        <button class="btn" style="height:26px;font-size:11px" onclick="switchMode('wall')">현장 CCTV 보기</button>
+      </section>
+
+      <!-- VIEW 1: AI 선별 관제탑 (Map) -->
+      <div id="view-tower">
+        <div class="control-row">
+          <div class="section-title">
+            <i class="fa-solid fa-shield-halved"></i> GLOBAL AI SAFETY & SECURITY PULSE
+            <span style="color:var(--muted);font-size:11px;font-weight:500">실시간 NVR 헬스체크 및 VLM 이상 선별 현황 (Mockup)</span>
+          </div>
+          <div class="filter-set">
+            <button class="btn filter active">전체 거점</button>
+            <button class="btn filter">● 정상 (Normal)</button>
+            <button class="btn filter">● 주의 (Watch)</button>
+            <button class="btn filter">● 위험 (Risk)</button>
+          </div>
+        </div>
+
+        <section class="kpi-grid">
+          <article class="kpi" style="--accent:var(--blue)" onclick="switchMode('wall')">
+            <div class="kpi-label">ACTIVE CCTV CHANNELS <i class="fa-solid fa-video"></i></div>
+            <div class="kpi-value">160 <small style="font-size:12px;color:var(--muted)">/ 174 CH</small></div>
+            <div class="delta good">▲ 92.0% 스트림 정상 수신</div>
+          </article>
+          <article class="kpi" style="--accent:var(--green)">
+            <div class="kpi-label">AI SAFETY INDEX <i class="fa-solid fa-user-shield"></i></div>
+            <div class="kpi-value">98.4<small style="font-size:12px;color:var(--muted)">%</small></div>
+            <div class="delta good">화재·쓰러짐·침입 무사고 가동률</div>
+          </article>
+          <article class="kpi" style="--accent:var(--yellow)">
+            <div class="kpi-label">AI WATCH SITES <i class="fa-solid fa-eye"></i></div>
+            <div class="kpi-value">2 <small style="font-size:12px;color:var(--muted)">plants</small></div>
+            <div class="delta">움직임·설비 변화 집중 관찰 구역</div>
+          </article>
+          <article class="kpi" style="--accent:var(--red)">
+            <div class="kpi-label">UNACK AI ALARMS <i class="fa-solid fa-bell"></i></div>
+            <div class="kpi-value">0</div>
+            <div class="delta bad">Gemini VLM 선별 확인 필요</div>
+          </article>
+          <article class="kpi" style="--accent:var(--violet)">
+            <div class="kpi-label">TODAY VLM CALLS <i class="fa-solid fa-microchip"></i></div>
+            <div class="kpi-value">0 <small style="font-size:12px;color:var(--muted)">건</small></div>
+            <div class="delta">예상 소모: 0 tokens</div>
+          </article>
+          <article class="kpi" style="--accent:var(--indigo)">
+            <div class="kpi-label">FALSE ALARM VECTORS <i class="fa-solid fa-brain"></i></div>
+            <div class="kpi-value">0 <small style="font-size:12px;color:var(--muted)">패턴</small></div>
+            <div class="delta good">오탐 자동 억제 벡터 학습 완료</div>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel map-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title"><i class="fa-solid fa-earth-asia" style="color:var(--blue)"></i> <span id="mapTitle">Global</span> AI CCTV Plant Map</h2>
+                <div class="panel-sub">권역을 선택한 뒤 공장 마커를 클릭하면 해당 사업장의 AI 상태 요약 및 전용 CCTV 그룹으로 바로 이동합니다</div>
+              </div>
+              <span class="health-tag" style="--tag:var(--green)">13 sites online</span>
+            </div>
+            <nav class="map-nav">
+              <button class="btn map-tab active" onclick="switchMapTab('global')">Global</button>
+              <button class="btn map-tab" onclick="switchMapTab('korea')">Korea</button>
+              <button class="btn map-tab" onclick="switchMapTab('china')">China</button>
+              <button class="btn map-tab" onclick="switchMapTab('india')">India</button>
+              <button class="btn map-tab" onclick="switchMapTab('europe')">Europe</button>
+              <button class="btn map-tab" onclick="switchMapTab('america')">America</button>
+            </nav>
+            <div class="map-wrap">
+              <!-- 외부 이미지 의존 없는 미니멀 SVG 월드맵 -->
+              <svg class="map-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
+                <g fill="#d7e1ec" stroke="#c3d0de" stroke-width="1">
+                  <path d="M90,110 L260,100 L310,160 L270,250 L210,275 L155,210 Z"/>
+                  <path d="M235,285 L315,310 L355,405 L310,490 L255,460 L225,365 Z"/>
+                  <path d="M445,105 L560,95 L575,180 L505,195 L445,175 Z"/>
+                  <path d="M450,205 L565,205 L615,285 L555,435 L485,425 L435,310 Z"/>
+                  <path d="M575,95 L875,105 L895,215 L775,265 L665,270 L580,210 Z"/>
+                  <path d="M775,355 L885,360 L905,435 L825,455 L765,410 Z"/>
+                </g>
+              </svg>
+              <div id="markers"></div>
+              <div class="map-legend">
+                <span><i class="legend-dot" style="background:var(--green)"></i>정상 (Normal)</span>
+                <span><i class="legend-dot" style="background:var(--yellow)"></i>주의 (Watch)</span>
+                <span><i class="legend-dot" style="background:var(--red)"></i>위험 (Risk)</span>
+                <span><i class="legend-dot" style="background:var(--violet)"></i>NVR/네트워크 점검</span>
+              </div>
+            </div>
+            <div class="plant-brief" id="plantBrief"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">AI Anomaly & Motion Trend</h2>
+                <div class="panel-sub">1차 움직임 포착 vs 2차 Gemini VLM 이상 판정</div>
+              </div>
+              <span class="health-tag" style="--tag:var(--blue)">Real-time</span>
+            </div>
+            <div class="chart-box"><canvas id="trendChart"></canvas></div>
+            <div class="forecast-summary">
+              <div class="micro"><span>1차 움직임 포착</span><strong>142 건</strong></div>
+              <div class="micro"><span>2차 VLM 판독</span><strong>18 건</strong></div>
+              <div class="micro"><span>오탐 억제율</span><strong style="color:var(--green)">87.3%</strong></div>
+            </div>
+            <div class="risk-text"><i class="fa-solid fa-wand-magic-sparkles"></i> AI 요약: 야간 보안 구역 및 주요 생산 라인 정상 감시 중</div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">AI Priority Alarm Center</h2>
+                <div class="panel-sub">ClickHouse 실시간 적재 · VLM 이상 선별 로그</div>
+              </div>
+              <button class="panel-action" onclick="switchMode('wall')">전체 로그 →</button>
+            </div>
+            <div class="alarm-list">
+              <div class="alarm" style="--tag:var(--green)">
+                <span class="severity" style="--tag:var(--green)">NORMAL</span>
+                <div>
+                  <div style="font-size:11px;font-weight:700">전 사업장 이상 징후 없음</div>
+                  <div style="font-size:10px;color:var(--muted)">OpenCV 1차 감지 + Gemini VLM 정상 가동 중</div>
+                </div>
+                <button onclick="switchMode('wall')">관제</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Global NVR & AI Mesh</h2>
+                <div class="panel-sub">RTSP → OpenCV → YOLO → VLM → ClickHouse</div>
+              </div>
+              <span class="health-tag" style="--tag:var(--green)">97% healthy</span>
+            </div>
+            <div class="interface-row">
+              <strong>NVH IA (47CH)</strong>
+              <div class="flow">
+                <span class="node ok"><i class="fa-solid fa-circle"></i>RTSP</span>→
+                <span class="node ok"><i class="fa-solid fa-circle"></i>OpenCV</span>→
+                <span class="node ok"><i class="fa-solid fa-circle"></i>VLM</span>→
+                <span class="node ok"><i class="fa-solid fa-circle"></i>ClickHouse</span>
+              </div>
+              <span style="color:var(--muted);font-size:10px">42ms</span>
+            </div>
+            <div class="interface-row">
+              <strong>NVH USA (32CH)</strong>
+              <div class="flow">
+                <span class="node warn"><i class="fa-solid fa-circle"></i>RTSP(29/32)</span>→
+                <span class="node ok"><i class="fa-solid fa-circle"></i>OpenCV</span>→
+                <span class="node ok"><i class="fa-solid fa-circle"></i>VLM</span>→
+                <span class="node ok"><i class="fa-solid fa-circle"></i>ClickHouse</span>
+              </div>
+              <span style="color:var(--muted);font-size:10px">118ms</span>
+            </div>
+            <div class="interface-row">
+              <strong>Vector RAG Store</strong>
+              <div class="flow">
+                <span class="node ok"><i class="fa-solid fa-circle"></i>Embedding</span>→
+                <span class="node ok"><i class="fa-solid fa-circle"></i>FalseFilter</span>
+              </div>
+              <span style="color:var(--muted);font-size:10px">6ms</span>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Site Camera & Safety Ranking</h2>
+                <div class="panel-sub">사업장별 채널 가동률 및 AI 안전 점수</div>
+              </div>
+            </div>
+            <table class="ranking-table">
+              <thead><tr><th>#</th><th>사업장 (Site)</th><th>가동률</th><th>AI 안전도</th></tr></thead>
+              <tbody id="rankBody"></tbody>
+            </table>
+          </article>
+        </section>
+
+        <div class="control-row" style="margin-top:16px">
+          <div class="section-title"><i class="fa-solid fa-layer-group"></i> CONNECTED SITE CCTV GROUPS (AI SELECTED PREVIEW)</div>
+        </div>
+        <section class="site-preview-grid" id="previewGrid"></section>
+      </div>
+
+      <!-- VIEW 2: 전체 CCTV 월 (36분할 목업) -->
+      <div id="view-wall" class="hide">
+        <div class="cctv-toolbar-bar">
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn" onclick="switchMode('tower')"><i class="fa-solid fa-arrow-left"></i> 관제탑 지도로 복귀</button>
+            <span style="font-size:12px;color:var(--muted)">
+              표시 <strong id="cnt-total" style="color:#fff">36</strong> · 정상 <strong id="cnt-ok" style="color:var(--green)">33</strong> · 미연결 <strong id="cnt-off" style="color:var(--red)">3</strong>
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="seg-group">
+              <button class="active">전체 보기</button>
+              <button>정상 채널만</button>
+              <button>미연결만</button>
+            </div>
+            <div class="seg-group" id="gridBtns">
+              <button onclick="setGrid('grid-4', this)">4분할</button>
+              <button onclick="setGrid('grid-9', this)">9분할</button>
+              <button onclick="setGrid('grid-16', this)">16분할</button>
+              <button class="active" onclick="setGrid('grid-36', this)">36분할</button>
+            </div>
+            <input type="text" class="cctv-input" placeholder="구역명 / 채널 검색..." oninput="filterWall(this.value)" />
+            <button class="btn" onclick="document.getElementById('alertSidebar').classList.toggle('hide')">🚨 AI 로그 패널</button>
+          </div>
+        </div>
+
+        <nav class="nvr-tab-bar">
+          <div class="nvr-tabs-left" id="nvrTabs"></div>
+          <span style="font-size:11px;color:var(--muted);padding-bottom:4px">오탐 학습 벡터: 0건</span>
+        </nav>
+
+        <div class="cctv-workspace">
+          <div id="videoGrid" class="video-grid grid-36"></div>
+          <aside id="alertSidebar" class="alert-sidebar">
+            <div class="alert-sidebar-header">
+              <span>🚨 AI 이상 로그 & 벡터 검색</span>
+              <button style="background:none;border:0;color:#fff;cursor:pointer" onclick="document.getElementById('alertSidebar').classList.add('hide')">✕</button>
+            </div>
+            <div class="vec-search-box">
+              <input type="text" placeholder="유사 사건 검색 (예: 오븐실 연기)..." />
+              <button class="btn" style="height:26px;font-size:11px">검색</button>
+              <button class="btn" style="height:26px;font-size:11px">초기화</button>
+            </div>
+            <div style="font-size:12px;color:#64748b;text-align:center;padding:24px">감지된 이상 이력이 없습니다.</div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- 상세 팝업 모달 (8001번 포트 데모 시뮬레이션) -->
+    <div id="detailModal" class="modal-backdrop hide" onclick="if(event.target.id==='detailModal') closeDetail()">
+      <div class="modal-box">
+        <div class="modal-top">
+          <div>
+            <span id="mBadge" style="background:#0284c7;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700">SITE</span>
+            <strong id="mTitle" style="margin-left:8px;font-size:15px">CH_01</strong>
+            <span style="font-size:11px;color:var(--muted);margin-left:8px">(8001 Detail Live Node Demo)</span>
+          </div>
+          <button class="btn" style="border-color:var(--red);color:#ffccd3" onclick="closeDetail()">✕ 닫기</button>
+        </div>
+        <div style="background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center">
+          <canvas id="detailCanvas" width="960" height="540" style="width:100%;height:100%"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const plants = [
+        { id: "ia", name: "IA 사업장 (NVH IA)", region: "america", status: "normal", uptime: 100.0, safety: 98.8, nvr: "IA · 10.x.x.7 (47CH)", x: 24, y: 38, sum: "실시간 47채널 수신 및 VLM 정밀 감시 가동" },
+        { id: "usa", name: "USA 조지아 법인 (NVH USA)", region: "america", status: "watch", uptime: 90.6, safety: 98.2, nvr: "USA · 10.x.x.71 (32CH)", x: 26, y: 42, sum: "32채널 연동 중 (미연결 3채널 점검 필요)" },
+        { id: "kr", name: "울산 본사·전동화 공장", region: "korea", status: "normal", uptime: 99.2, safety: 99.5, nvr: "KR-ULSAN (연동 준비)", x: 83, y: 40, sum: "전 라인 AI 정상 감시 중" },
+        { id: "cn", name: "강소 법인 (Jiangsu)", region: "china", status: "normal", uptime: 98.9, safety: 99.0, nvr: "CN-JIANGSU · 5 NVRs (95CH)", x: 78, y: 42, sum: "5개 NVR(95CH) 실시간 연동" },
+        { id: "de", name: "독일 법인 (Germany)", region: "europe", status: "normal", uptime: 99.4, safety: 99.6, nvr: "EU-GERMANY", x: 50, y: 33, sum: "R&D 및 물류 거점 정상" },
+        { id: "cz", name: "체코 법인 (Czech)", region: "europe", status: "normal", uptime: 98.9, safety: 99.1, nvr: "EU-CZECH", x: 52, y: 35, sum: "출하 및 보안 구역 정상" },
+        { id: "pl", name: "폴란드 법인 (Poland)", region: "europe", status: "normal", uptime: 98.7, safety: 99.0, nvr: "EU-POLAND", x: 54, y: 33, sum: "전동화 부품 라인 정상 감시" },
+        { id: "in", name: "인도 첸나이 법인", region: "india", status: "normal", uptime: 96.4, safety: 97.8, nvr: "IN-CHENNAI", x: 69, y: 54, sum: "주간 생산 라인 정상 가동" }
+      ];
+
+      const nvrGroups = [
+        { id: "all", name: "전체 (ALL)", ok: 160, total: 174 },
+        { id: "USA", name: "USA", ok: 29, total: 32 },
+        { id: "IA", name: "IA", ok: 43, total: 47 },
+        { id: "CN-13", name: "강소-13", ok: 19, total: 21 },
+        { id: "CN-14", name: "강소-14", ok: 16, total: 16 },
+        { id: "CN-28", name: "강소-28", ok: 13, total: 14 },
+        { id: "CN-29", name: "강소-29", ok: 22, total: 24 },
+        { id: "CN-30", name: "강소-30", ok: 18, total: 20 }
+      ];
+
+      let selectedPlant = plants[0];
+      let currentNvr = "all";
+      let wallKeyword = "";
+
+      function switchMode(mode) {
+        document.getElementById("view-tower").classList.toggle("hide", mode === "wall");
+        document.getElementById("view-wall").classList.toggle("hide", mode !== "wall");
+        document.getElementById("tab-btn-tower").classList.toggle("active", mode !== "wall");
+        document.getElementById("tab-btn-wall").classList.toggle("active", mode === "wall");
+      }
+
+      function switchMapTab(key) {
+        document.getElementById("mapTitle").textContent = key.charAt(0).toUpperCase() + key.slice(1);
+        document.querySelectorAll(".map-tab").forEach(b => b.classList.toggle("active", b.textContent.toLowerCase() === key));
+        renderMarkers(key);
+      }
+
+      function renderMarkers(region = "global") {
+        const box = document.getElementById("markers");
+        box.innerHTML = "";
+        plants.filter(p => region === "global" || p.region === region).forEach(p => {
+          const el = document.createElement("button");
+          el.className = `facility-marker ${p.id === selectedPlant.id ? "selected" : ""}`;
+          el.style.left = `${p.x}\%`; el.style.top = `${p.y}%`;
+          el.style.setProperty("--marker", p.status === "watch" ? "var(--yellow)" : "var(--green)");
+          el.innerHTML = `<span class="map-tooltip"><strong>${p.name}</strong><br/>가동률 ${p.uptime}\% · AI 안전 ${p.safety}%<br/><span style="color:var(--blue)">${p.nvr}</span></span>`;
+          el.onclick = () => { selectedPlant = p; renderMarkers(region); renderBrief(); };
+          box.appendChild(el);
+        });
+        renderBrief();
+      }
+
+      function renderBrief() {
+        const p = selectedPlant;
+        const c = p.status === "watch" ? "var(--yellow)" : "var(--green)";
+        document.getElementById("plantBrief").innerHTML = `
+          <div>
+            <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px">
+              ${p.name} <span class="health-tag" style="--tag:${c}">${p.status === "watch" ? "주의 (Watch)" : "정상 (Normal)"}</span>
+              <span style="font-size:11px;color:var(--blue);font-family:Consolas,monospace">${p.nvr}</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px">가동률 <b>${p.uptime}%</b> · AI 안전 지수 <b>${p.safety}\%</b> —${p.sum}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn" onclick="alert('Demo: '+selectedPlant.name+' 리포트')">상세 리포트</button>
+            <button class="btn active" onclick="switchMode('wall')"><i class="fa-solid fa-video"></i> 실시간 CCTV 열기</button>
+          </div>`;
+      }
+
+      function drawFakeCam(canvas, label, isOffline) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        ctx.fillStyle = "#182235";
+        ctx.fillRect(0, 0, w, h);
+        if (isOffline) return;
+        // 공장 천장/통로 원근선 목업
+        ctx.strokeStyle = "rgba(148,163,184,0.22)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.25); ctx.lineTo((w / 5) * i, h); ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(56,189,248,0.22)";
+        ctx.fillRect(w * 0.14, h * 0.52, w * 0.18, h * 0.24);
+        ctx.fillStyle = "rgba(251,191,36,0.24)";
+        ctx.fillRect(w * 0.62, h * 0.48, w * 0.22, h * 0.28);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 11px Consolas, monospace";
+        ctx.fillText(label, 8, 18);
+        ctx.fillStyle = "#30d59a";
+        ctx.fillText("● REC  2026-12-23", w - 125, h - 10);
+      }
+
+      function renderWall() {
+        const tabs = document.getElementById("nvrTabs");
+        tabs.innerHTML = nvrGroups.map(g => `
+          <button class="nvr-tab ${currentNvr === g.id ? "active" : ""}" onclick="currentNvr='${g.id}';renderWall()">
+            <span>${g.name}</span><span class="tab-count-badge">${g.ok}/${g.total}</span>
+          </button>`).join("");
+
+        const cams = [];
+        for (let i = 1; i <= 32; i++) {
+          cams.push({ site: "USA", ch: i, name: `CH_${String(i).padStart(2, "0")} (D${i})`, off: i === 26 || i === 27 || i === 32 });
+        }
+        ["MAIN SECURITY ENTRANCE", "Security Driver Room", "VEHICAL MOMENT ROOM", "MAIN ENTRANCE LOBBY"].forEach((n, idx) => {
+          cams.push({ site: "IA", ch: idx + 1, name: `F1-${n}`, off: false }); });  const filtered = cams.filter(c => (currentNvr === "all" \vert{}\vert{} c.site === currentNvr) && c.name.toLowerCase().includes(wallKeyword)); const grid = document.getElementById("videoGrid"); grid.innerHTML = ""; filtered.forEach(c => { const tile = document.createElement("div"); tile.className = `cam-tile ${c.off ? "is-offline" : ""}`;
+          tile.innerHTML = `
+            <div class="tile-header">
+              <div style="display:flex;align-items:center;gap:4px;overflow:hidden">
+                <span class="status-led"></span>
+                <span class="nvr-site-tag">${c.site}</span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.name}</span>
+              </div>
+              <span style="color:#93c5fd;font-family:Consolas,monospace">D${c.ch}</span>
+            </div>
+            <div class="tile-viewport">
+              <canvas width="320" height="180"></canvas>
+              ${c.off ? `<div class="no-signal"><span>NO SIGNAL</span><span>D${c.ch}</span></div>` : ""}
+            </div>`;
+          drawFakeCam(tile.querySelector("canvas"), `${c.site} D${c.ch}`, c.off); tile.onclick = () => openDetail(c); grid.appendChild(tile); }); document.getElementById("cnt-total").textContent = filtered.length; document.getElementById("cnt-ok").textContent = filtered.filter(c => !c.off).length; document.getElementById("cnt-off").textContent = filtered.filter(c => c.off).length; }  function filterWall(val) { wallKeyword = val.trim().toLowerCase(); renderWall(); } function setGrid(cls, btn) { document.getElementById("videoGrid").className = `video-grid ${cls}`;
+        document.querySelectorAll("#gridBtns button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      function openDetail(cam) {
+        document.getElementById("mBadge").textContent = `${cam.site} · D${cam.ch}`;
+        document.getElementById("mTitle").textContent = cam.name;
+        document.getElementById("detailModal").classList.remove("hide");
+        drawFakeCam(document.getElementById("detailCanvas"), `${cam.site} D${cam.ch} - LIVE HD DEMO`, cam.off);
+      }
+      function closeDetail() { document.getElementById("detailModal").classList.add("hide"); }
+
+      // 초기화
+      document.getElementById("rankBody").innerHTML = plants.slice(0, 6).map((p, i) => `
+        <tr><td>${i+1}</td><td><strong>${p.name}</strong></td><td>${p.uptime}%</td>
+        <td><span class="bar"><span style="width:${p.safety}\%"></span></span> <strong>${p.safety}%</strong></td></tr>`).join("");
+
+      document.getElementById("previewGrid").innerHTML = plants.slice(0, 4).map(p => `
+        <article class="site-preview-card" onclick="switchMode('wall')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:13px">${p.name}</strong>
+            <span class="health-tag" style="--tag:${p.status==='watch'?'var(--yellow)':'var(--green)'}">${p.status==='watch'?'주의 (Watch)':'정상 (Normal)'}</span>
+          </div>
+          <div class="site-preview-thumb">${p.region.toUpperCase()} MAP PREVIEW</div>
+        </article>`).join("");
+
+      new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+          labels: ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00"],
+          datasets: [
+            { label: "1차 OpenCV 움직임 포착", data: [12, 34, 48, 29, 52, 41, 19], borderColor: "#36bffa", backgroundColor: "rgba(54,191,250,0.12)", tension: 0.35, fill: true },
+            { label: "2차 Gemini VLM 판독 호출", data: [2, 6, 8, 4, 9, 7, 3], borderColor: "#30d59a", backgroundColor: "rgba(48,213,154,0.15)", tension: 0.35, fill: true }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#8fa2bf", font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: "#8fa2bf", font: { size: 10 } }, grid: { color: "rgba(38,53,82,0.4)" } },
+            y: { ticks: { color: "#8fa2bf", font: { size: 10 } }, grid: { color: "rgba(38,53,82,0.4)" } }
+          }
+        }
+      });
+
+      setInterval(() => { document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 8); }, 1000);
+      renderMarkers();
+      renderWall();
+    </script>
+  </body>
+</html>
